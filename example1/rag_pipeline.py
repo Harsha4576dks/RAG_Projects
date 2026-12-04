@@ -124,3 +124,18 @@ def retrieve_chunks(question):
     )
 
     return results
+
+def display_results(results):
+
+    documents = results["documents"][0]
+    metadatas = results["documents"][0]
+    distances = results["documents"][0]
+
+    for index, document in enumerate(documents):
+
+        print("\n Relevant document:")
+        print(document)
+
+        print("page:", metadatas[index]["page_number"])
+
+        print("Distance:", distances[index])
