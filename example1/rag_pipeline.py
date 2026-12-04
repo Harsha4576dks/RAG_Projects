@@ -12,6 +12,15 @@ openai_client = OpenAI(
     base_url="https://openrouter.ai/api/v1",
 )
 
+client = chromadb.PersistentClient(
+    path="./chroma_db"
+)
+
+collection = client.get_or_create_collection(
+    name="pdf_documents"
+)
+
+
 def extract_text(pdf_path):
 
     reader = PdfReader(pdf_path)
@@ -75,13 +84,6 @@ def generate_embeddings(chunks):
 
     return embeddings
 
-client = chromadb.PersistentClient(
-    path="./chroma_db"
-)
-
-collection = client.get_or_create_collection(
-    name="pdf_documents"
-)
 
 
 def store_chunks(chunks, embeddings):
@@ -140,3 +142,60 @@ def display_results(results):
         print("page:", metadatas[index]["page_number"])
 
         print("Distance:", distances[index])
+
+def main():
+
+    pdf_path = "sample.pdf"
+
+    try:
+
+        # Extract text
+        pages = extract_text(pdf_path)
+
+        print("PDF extracted successfully!")
+
+        # Create chunks
+        chunks = create_chunks(pages)
+
+        print("Total chunks:", len(chunks))
+
+        if not chunks:
+            print("No chunks available.")
+            return
+
+        # Generate embeddings
+        embeddings = generate_embeddings(chunks)
+
+        print("Embeddings generated!")
+
+        # Store in ChromaDB
+        store_chunks(
+            chunks,
+            embeddings,
+            os.path.basename(pdf_path)
+        )
+
+        # Ask user question
+        question = input("\nAsk your question: ").strip()
+
+        if not question:
+            print("Please enter a question.")
+            return
+
+        # Retrieve documents
+        results = retrieve_chunks(question)
+
+        # Display results
+        display_results(results)
+
+    except FileNotFoundError as error:
+        print("File error:", error)
+
+    except ValueError as error:
+        print("PDF error:", error)
+
+    except Exception as error:
+        print("Application error:", error)
+
+if __name__ == "__main__":
+    main()
