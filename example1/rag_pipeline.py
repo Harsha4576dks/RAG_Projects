@@ -1,5 +1,15 @@
 from pypdf import PdfReader
+from dotenv import load_dotenv
+from openai import OpenAI
+import os
 
+
+load_dotenv()
+
+openai_client = OpenAI(
+    api_key=os.getenv("OPENROUTER_API_KEY"),
+    base_url="https://openrouter.ai/api/v1",
+)
 def extract_text(pdf_path):
 
     reader = PdfReader(pdf_path)
@@ -39,3 +49,26 @@ def create_chunks(pages):
             start += chunk_size - overlap
 
     return chunks
+
+
+def generate_embeddings(chunks):
+
+    texts = [
+        chunk["text"]
+        for chunk in chunks
+    ]
+
+    response = openai_client.embeddings.create(
+        model="nvidia/nemotron-3.5-embed-1b:free",
+        input=texts
+    )
+
+    embeddings = [
+        item.embedding
+        for item in sorted(
+            response.data,
+            key=lamda item: item.index
+        )
+    ]
+
+    return embeddings
