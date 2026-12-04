@@ -107,3 +107,20 @@ def store_chunks(chunks, embeddings):
     )
 
     print("Chunks stored successfully!")
+
+
+def retrieve_chunks(question):
+
+    response = openai_client.embeddings.create(
+        model="nvidia/nemotron-3.5-embed-1b:free",
+        input=question
+    )
+
+    query_embedding = response.data[0].embedding
+
+    results = collection.query(
+        query_embeddings=[query_embedding],
+        n_results=3
+    )
+
+    return results
