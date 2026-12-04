@@ -86,7 +86,7 @@ def generate_embeddings(chunks):
 
 
 
-def store_chunks(chunks, embeddings):
+def store_chunks(chunks, embeddings, source):
 
     ids = []
     documents = []
