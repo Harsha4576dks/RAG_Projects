@@ -88,6 +88,10 @@ def generate_embeddings(chunks):
 
 def store_chunks(chunks, embeddings, source):
 
+    collection.delete(
+        where={"source": source}
+    )
+
     ids = []
     documents = []
     metadatas = []
@@ -99,7 +103,7 @@ def store_chunks(chunks, embeddings, source):
 
         metadatas.append({
             "page_number": chunk["page_number"],
-            "source": "sample.pdf"
+            "source": source
         })
 
     collection.upsert(
