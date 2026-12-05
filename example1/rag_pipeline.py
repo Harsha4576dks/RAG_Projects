@@ -29,10 +29,11 @@ def extract_text(pdf_path):
     for page_number, page in enumerate(reader.pages):
         text = page.extract_text() or ""
 
-        pages.append({
-            "page_number": page_number + 1,
-            "text": text
-        })
+    if text.strip():
+         pages.append({
+        "page_number": page_number + 1,
+        "text": text
+    })
 
     return pages
 
@@ -135,8 +136,8 @@ def retrieve_chunks(question):
 def display_results(results):
 
     documents = results["documents"][0]
-    metadatas = results["documents"][0]
-    distances = results["documents"][0]
+    metadatas = results["metadatas"][0]
+    distances = results["distances"][0]
 
     for index, document in enumerate(documents):
 
@@ -146,6 +147,7 @@ def display_results(results):
         print("page:", metadatas[index]["page_number"])
 
         print("Distance:", distances[index])
+
 
 def retrieve_documents(question):
 
@@ -187,7 +189,7 @@ def create_context(results):
 def generate_answer(question, context):
 
     response  = openai_client.responses.create(
-        model = "nvidia/nemotron-3.5-embed-1b:free",
+        model = "nvidia/nemotron-3-ultra-550b-a55b:free",
 
         instructions = """
          You are a helpful document question-answering assistant.
@@ -231,7 +233,7 @@ def answer_question(question):
     answer = generate_answer(question, context)
     sources = []
 
-    for metadata in results["metadata"][0]:
+    for metadata in results["metadatas"][0]:
 
         source = {
             "file":metadata["source"],
@@ -302,7 +304,7 @@ def main():
 
         
 if __name__ == "__main__":
-
+    main()
     while True:
 
         question = input("\nAsk a question: ")
