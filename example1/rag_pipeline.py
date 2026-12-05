@@ -127,7 +127,7 @@ def retrieve_chunks(question):
 
     results = collection.query(
         query_embeddings=[query_embedding],
-        n_results=min(3, collection.count())
+        n_results=3
     )
 
     return results
@@ -146,6 +146,23 @@ def display_results(results):
         print("page:", metadatas[index]["page_number"])
 
         print("Distance:", distances[index])
+
+def retrieve_documents(question):
+
+    response = openai_client.embeddings.create(
+        model="nvidia/nemotron-3.5-embed-1b:free",
+        input=question
+    )
+
+    query_embedding = response.data[0].embedding
+
+    results = collection.query(
+        query_embeddings=[query_embedding],
+        n_results=min(3, collection.count())
+    )
+
+    return results
+
 
 def create_context(results):
 
@@ -199,6 +216,35 @@ def generate_answer(question, context):
     )
 
     return response.output_text
+
+def answer_question(question):
+
+    results = retrieve_documents(question)
+
+    if not results["documents"] or not results["documents"][0]:
+        return{
+            "answer":"No relevant information was found.",
+            "sources": []
+        }
+
+    context = create_context(results)
+    answer = generate_answer(question, context)
+    sources = []
+
+    for metadata in results["metadata"][0]:
+
+        source = {
+            "file":metadata["source"],
+            "page":metadata["page_number"]
+        }
+
+        if source not in sources:
+            sources.append(source)
+
+    return {
+        "answer": answer,
+        "sources":sources
+    }
 
 def main():
 
