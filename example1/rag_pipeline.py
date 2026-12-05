@@ -158,6 +158,13 @@ def retrieve_documents(question):
 
     query_embedding = response.data[0].embedding
 
+    if collection.count() == 0:
+       return {
+        "documents": [[]],
+        "metadatas": [[]],
+        "distances": [[]]
+    }
+
     results = collection.query(
         query_embeddings=[query_embedding],
         n_results=min(3, collection.count())
@@ -224,20 +231,22 @@ def answer_question(question):
     results = retrieve_documents(question)
 
     if not results["documents"] or not results["documents"][0]:
-        return{
-            "answer":"No relevant information was found.",
+        return {
+            "answer": "No relevant information was found.",
             "sources": []
         }
 
     context = create_context(results)
+
     answer = generate_answer(question, context)
+
     sources = []
 
     for metadata in results["metadatas"][0]:
 
         source = {
-            "file":metadata["source"],
-            "page":metadata["page_number"]
+            "file": metadata["source"],
+            "page": metadata["page_number"]
         }
 
         if source not in sources:
@@ -245,7 +254,7 @@ def answer_question(question):
 
     return {
         "answer": answer,
-        "sources":sources
+        "sources": sources
     }
 
 def main():
