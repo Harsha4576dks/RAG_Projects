@@ -300,5 +300,21 @@ def main():
     except Exception as error:
         print("Application error:", error)
 
+        
 if __name__ == "__main__":
-    main()
+
+    while True:
+
+        question = input("\nAsk a question: ")
+
+        if question.lower() == "exit":
+            break
+
+        result = answer_question(question)
+
+        print("\nAnswer:")
+        print(result["answer"])
+
+        print("\nSources:")
+        for source in result["sources"]:
+            print(source)
