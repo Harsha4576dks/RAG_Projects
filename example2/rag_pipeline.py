@@ -260,6 +260,26 @@ def answer_question(question):
         "sources": sources
     }
 
+def filter_results(results, threshold):
+
+    documents = results["documents"][0]
+    metadatas =results["metadatas"][0]
+    distances =results["distances"][0]
+
+    filtered = []
+
+    for document, metadata, distance in zip(
+        documents, metadatas, distances
+    ):
+        if distance <= threshold:
+            filtered.append({
+                "documents": document,
+                "metadata": metadata,
+                "distance": distance
+            })
+
+    return filtered
+
 def main():
 
     pdf_path = "sample.pdf"
